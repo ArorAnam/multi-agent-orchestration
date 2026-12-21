@@ -12,6 +12,16 @@ class EvidenceItem(BaseModel):
     hsn: str | None = None
     gst_rate: str | None = None
     source: str = "fixture"
+    # M2: optional fields populated from the GST RAG /search response.
+    # All default to None so M1 fixture construction keeps working.
+    description: str | None = None
+    notification: str | None = None
+    schedule: str | None = None
+    serial_no: str | None = None
+    score: float | None = None
+    cgst: str | None = None
+    sgst: str | None = None
+    igst: str | None = None
 
 
 class StepRecord(BaseModel):

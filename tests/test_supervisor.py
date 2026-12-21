@@ -3,13 +3,17 @@ import pytest
 
 from agents.cli import main
 from agents.provider import MockProvider
+from agents.researcher import ResearcherAgent
 from agents.reviewer import ReviewerAgent
 from agents.state import EvidenceItem
 from agents.supervisor import Supervisor
 
 
 def make_supervisor(**overrides) -> Supervisor:
+    # M2: default researcher hits the real GST API, so M1 offline tests
+    # explicitly use the fixture researcher (same evidence, [FIXTURE]).
     provider = MockProvider()
+    overrides.setdefault("researcher", ResearcherAgent(provider, use_fixture=True))
     return Supervisor(provider=provider, **overrides)
 
 

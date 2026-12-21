@@ -1,4 +1,8 @@
-"""CLI: uv run python -m agents.cli "GST rate on butter" [--json]"""
+"""CLI: uv run python -m agents.cli "GST rate on butter" [--fixture] [--json]
+
+Default mode queries the real GST RAG API (GST_RAG_BASE_URL, default
+http://127.0.0.1:8000). --fixture runs the offline M1 fixture behaviour.
+"""
 from __future__ import annotations
 
 import argparse
@@ -6,6 +10,7 @@ import json
 import sys
 
 from .provider import get_provider
+from .researcher import ResearcherAgent
 from .supervisor import Supervisor
 
 
@@ -18,9 +23,10 @@ def _print_trace(state) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="agents.cli", description="Multi-agent orchestration CLI (M1)")
+    parser = argparse.ArgumentParser(prog="agents.cli", description="Multi-agent orchestration CLI (M2)")
     parser.add_argument("question", nargs="*", help="Question, e.g. 'GST rate on butter'")
     parser.add_argument("--json", action="store_true", help="Print full TaskState as JSON")
+    parser.add_argument("--fixture", action="store_true", help="Offline M1 fixture evidence instead of the GST RAG API")
     args = parser.parse_args(argv)
 
     question = " ".join(args.question).strip()
@@ -28,7 +34,9 @@ def main(argv: list[str] | None = None) -> int:
         print("Error: question must not be empty. Usage: uv run python -m agents.cli \"GST rate on butter\"", file=sys.stderr)
         return 2
 
-    supervisor = Supervisor(provider=get_provider())
+    provider = get_provider()
+    researcher = ResearcherAgent(provider, use_fixture=args.fixture)
+    supervisor = Supervisor(provider=provider, researcher=researcher)
     try:
         state = supervisor.run(question)
     except ValueError as exc:
